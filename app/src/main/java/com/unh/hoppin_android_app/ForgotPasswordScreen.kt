@@ -33,17 +33,19 @@ fun ForgotPasswordScreen(
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
     var email by remember { mutableStateOf("") }
+    val snackbarHostState = remember { SnackbarHostState() }
+
 
     // Show toast messages and navigate back on success
     LaunchedEffect(uiState.successMessage, uiState.errorMessage) {
         uiState.successMessage?.let { message ->
-            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            snackbarHostState.showSnackbar(message)
             viewModel.clearMessages()
             delay(1500)
             navController.popBackStack()
         }
         uiState.errorMessage?.let { message ->
-            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            snackbarHostState.showSnackbar(message)
             viewModel.clearMessages()
         }
     }
@@ -69,6 +71,7 @@ fun ForgotPasswordScreen(
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
                 )
             },
+            snackbarHost = { SnackbarHost(snackbarHostState) },
             containerColor = Color.Transparent
         ) { paddingValues ->
             Column(
